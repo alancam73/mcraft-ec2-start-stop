@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Minecraft Instance Manager</title>
+</head>
+<body>
+    <h1>Minecraft Instance Manager</h1>
+    
+    <div>
+        <label>Instance ID:</label>
+        <input type="text" id="instanceId" value="i-0028a8fc7d2fd5123">
+    </div>
+    
+    <div>
+        <button style="width: 200px; height: 70px; font-size: 24px;" onclick="startInstance()">Start Instance</button>
+        <button style="width: 200px; height: 70px; font-size: 24px;" onclick="stopInstance()">Stop Instance</button>
+        <button style="width: 200px; height: 70px; font-size: 24px;" onclick="getStatus()">Get Status</button>
+    </div>
+    
+    <div id="result"></div>
+
+    <script>
+        const API_BASE = 'https://YOUR_API_GATEWAY_URL/prod';
+        
+        async function apiCall(endpoint, instanceId) {
+            document.getElementById('result').innerHTML = 'Loading...';
+            try {
+                const response = await fetch(`${API_BASE}/${endpoint}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({instanceId})
+                });
+                return response.json();
+            } catch (error) {
+                return {error: 'Network error: ' + error.message};
+            }
+        }
+        
+        async function startInstance() {
+            const instanceId = document.getElementById('instanceId').value;
+            document.getElementById('result').innerHTML = 'Starting instance...';
+            const result = await apiCall('start-instance', instanceId);
+            document.getElementById('result').innerHTML = JSON.stringify(result, null, 2);
+        }
+        
+        async function stopInstance() {
+            const instanceId = document.getElementById('instanceId').value;
+            document.getElementById('result').innerHTML = 'Stopping instance...';
+            const result = await apiCall('stop-instance', instanceId);
+            document.getElementById('result').innerHTML = JSON.stringify(result, null, 2);
+        }
+        
+        async function getStatus() {
+            const instanceId = document.getElementById('instanceId').value;
+            document.getElementById('result').innerHTML = 'Getting status...';
+            const result = await apiCall('instance-status', instanceId);
+            document.getElementById('result').innerHTML = JSON.stringify(result, null, 2);
+        }
+    </script>
+</body>
+</html>
